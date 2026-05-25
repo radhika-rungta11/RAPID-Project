@@ -1,0 +1,30 @@
+#include "rapid_tracker.h"
+#include <iostream>
+
+void RapidTracker::init(const cv::Mat& vertices, const cv::Mat& faces) {
+    tracker = cv::rapid::Rapid::create(vertices, faces);
+
+    // Camera matrix (approx)
+    K = (cv::Mat_<double>(3,3) <<
+        800, 0, 320,
+        0, 800, 240,
+        0, 0, 1);
+
+    rvec = cv::Mat::zeros(3,1,CV_64F);
+    tvec = (cv::Mat_<double>(3,1) << 0,0,1000);
+}
+
+bool RapidTracker::track(const cv::Mat& edges) {
+    if (edges.empty()) return false;
+
+    try {
+        float error = tracker->compute(edges, 100, 10, K, rvec, tvec);
+
+        if (error < 0) return false;
+
+        return true;
+    } 
+    catch (...) {
+        return false;
+    }
+}
